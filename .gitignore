@@ -1,9 +1,30 @@
-.env
+# Local configuration and credentials
+.env*
+!.env.example
+!.env.sample
+!.env.template
 *.pem
 *.key
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Dependencies and Python caches
 node_modules/
-dist/
-.venv/
+.venv*/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build and coverage output
+dist/
+build/
+coverage/
 coverage.out
+.coverage
+.coverage.*
+*.test

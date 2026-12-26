@@ -1,3 +1,4 @@
+// Package main implements a CLI that reports its usage and version.
 package main
 
 import (
