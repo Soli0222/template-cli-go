@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing published release tag to retry, or empty to create releases
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pipeline-${{ github.repository }}
+  queue: max
+
+jobs:
+  release:
+    if: github.event.repository.is_template == false && inputs.tag == ''
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Soli0222/shared-workflows/.github/workflows/release-please.yaml@v2.0.0
+  publish:
+    needs: release
+    if: needs.release.outputs.release-created == 'true'
+    permissions:
+      contents: write
+    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v2.0.0
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+  retry:
+    if: github.event.repository.is_template == false && github.event_name == 'workflow_dispatch' && inputs.tag != ''
+    permissions:
+      contents: write
+    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v2.0.0
+    with:
+      tag: ${{ inputs.tag }}

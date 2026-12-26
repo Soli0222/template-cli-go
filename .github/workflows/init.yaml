@@ -1,0 +1,35 @@
+name: Initialize repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: initialize-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: github.event.repository.is_template == false && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Replace placeholders and remove the initializer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ ! -f .github/template/init.py ]]; then exit 0; fi
+          payload="$RUNNER_TEMP/initialize.json"
+          python3 .github/template/init.py --commit-payload "$payload"
+          if [[ -f "$payload" ]]; then
+            gh api graphql --input "$payload" --jq '.data.createCommitOnBranch.commit.url'
+          fi
