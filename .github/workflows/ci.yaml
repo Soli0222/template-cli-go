@@ -17,6 +17,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Verify initializer behavior
+        run: |
+          if [[ -f .github/template/test_init.py ]]; then
+            python3 .github/template/test_init.py
+          fi
       - name: Initialize the test checkout if needed
         env:
           CHECK_REPOSITORY: ${{ github.event.repository.is_template && 'template-check/example' || github.repository }}
@@ -28,9 +33,13 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: go test -race ./...
+      - run: go mod tidy -diff
+      - uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+      - run: golangci-lint fmt --diff
+      - run: go test -race -coverprofile=coverage.out ./...
+      - run: go tool cover -func=coverage.out
       - run: go build ./...
       - uses: goreleaser/goreleaser-action@v7.3.0
         with:

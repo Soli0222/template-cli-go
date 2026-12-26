@@ -35,7 +35,7 @@ def initialize(repository, payload_path=None):
     }
     files = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
     for relative in filter(None, files):
-        if relative.startswith(".github/template/"):
+        if relative.startswith((".github/template/", ".github/workflows/")):
             continue
         path = root / relative
         if not path.is_file() or path.is_symlink():
